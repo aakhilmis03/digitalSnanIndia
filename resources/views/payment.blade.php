@@ -11,7 +11,8 @@
     <script>
         function payNow() {
             var options = {
-                "key": "rzp_live_Rl0qm0AlIUKZUF",
+                // "key": "rzp_live_Rl0qm0AlIUKZUF",
+                "key": "rzp_test_Rj686Usm58CJj2",
                 "amount": "{{ $result->amount }}",
                 "currency": "INR",
                 "name": "Digital Snaan",

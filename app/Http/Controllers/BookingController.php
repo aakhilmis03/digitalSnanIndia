@@ -232,10 +232,10 @@ class BookingController extends Controller
     public function create_razorpay_order($param)
     {
 
-        // $key_id = "rzp_test_Rj686Usm58CJj2";
-        // $key_secret = "8g7a0711F1PQQb0fLZoAYCTL";
-        $key_id= "rzp_live_Rl0qm0AlIUKZUF";
-        $key_secret= "G7ECHzqelsHCsjAhrC9cRV88";
+        $key_id = "rzp_test_Rj686Usm58CJj2";
+        $key_secret = "8g7a0711F1PQQb0fLZoAYCTL";
+        // $key_id= "rzp_live_Rl0qm0AlIUKZUF";
+        // $key_secret= "G7ECHzqelsHCsjAhrC9cRV88";
 
         $api_url = "https://api.razorpay.com/v1/orders";
 
