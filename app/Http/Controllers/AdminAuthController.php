@@ -9,7 +9,7 @@ use Illuminate\View\View;
 class AdminAuthController extends Controller
 {
     private const ADMIN_LOGIN_ID = 'Digitalgoel9743';
-    private const ADMIN_PASSWORD = '12345678';
+    private const ADMIN_PASSWORD = 'digital@!!SS123';
 
     public function showLoginForm(Request $request): RedirectResponse|View
     {

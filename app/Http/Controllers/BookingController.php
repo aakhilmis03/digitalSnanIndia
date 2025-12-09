@@ -12,7 +12,7 @@ class BookingController extends Controller
     public function index(Request $request)
     {
         $bookings = $this->filteredBookings($request)->paginate(10);
-// print_r( $bookings); die;
+        // print_r( $bookings); die;
         $filters = [
             'search' => $request->input('search'),
             'date' => $request->input('date'),
@@ -30,22 +30,92 @@ class BookingController extends Controller
     public function show(Booking $booking)
     {
         // dd($booking);
-       return view('admin.bookings.show', compact('booking'));
+        return view('admin.bookings.show', compact('booking'));
     }
+
+    // public function store(Request $request)
+    // {
+    //     $booking = $this->persistBooking($request);
+    //     return redirect()->to('payment?id='. $booking->id);
+
+    // if ($request->expectsJson()) {
+    //     return response()->json([
+    //         'message' => 'Booking submitted successfully.',
+    //         'data' => $booking->fresh(),
+    //     ], 201);
+    // }
+
+    // return back()->with('status', 'Thank you! Your Digital Asnaan booking request has been received.');
+    // }
+
+    //the store controller of the form submit only
 
     public function store(Request $request)
     {
-        $booking = $this->persistBooking($request);
-        return redirect()->to('payment?id='. $booking->id);
-        // if ($request->expectsJson()) {
-        //     return response()->json([
-        //         'message' => 'Booking submitted successfully.',
-        //         'data' => $booking->fresh(),
-        //     ], 201);
-        // }
+        // Validate form
+        $validated = $request->validate([
+            'full_name' => 'required|string|max:255',
+            'whatsapp' => 'required|string|max:25',
+            'email' => 'nullable|email',
+            'country' => 'required|string|max:120',
+            'asnaan_for' => 'required',
+            'person_name' => 'nullable|string|max:255',
+            'purpose' => 'required',
+            'other_purpose' => 'nullable',
+            'birthday_date' => 'nullable|date',
+            'additional_message' => 'nullable|string',
+            'photo' => 'required|image|max:5120',
+            'preferred_date' => 'nullable|date',
+            'preferred_time' => 'nullable',
+            'reveal_name' => 'nullable|boolean',
+            'post_instagram' => 'nullable|boolean',
+        ]);
 
-        return back()->with('status', 'Thank you! Your Digital Asnaan booking request has been received.');
+        // Upload photo temporarily to temp folder
+        $fileName = time() . '.' . $request->photo->extension();
+        $request->photo->move(public_path('uploads/temp'), $fileName);
+        $validated['photo_path'] = $fileName;
+
+        // Remove the 'photo' UploadedFile object from validated data
+        // as it cannot be serialized in session
+        unset($validated['photo']);
+
+        // Amount based on insta posting
+        $amount = $request->post_instagram ? 460 : 60;
+
+        // Create Razorpay order
+        $param['amount'] = $amount;
+        // $param['amount']=1;
+        $param['receipt_number'] = "rcpt_" . time();
+        $order = $this->create_razorpay_order($param);
+
+        // Store form data + order in session (without the UploadedFile object)
+        session([
+            'booking_data' => $validated,
+            'order_id' => $order['id'],
+            'amount' => $order['amount']
+        ]);
+
+        // If AJAX request, return JSON with redirect URL
+        if ($request->ajax() || $request->wantsJson()) {
+            return response()->json([
+                'success' => true,
+                'redirect_url' => url('/payment?order_id=' . $order['id'])
+            ]);
+        }
+
+        // Otherwise return view (for backward compatibility)
+        return view('payment', [
+            'result' => (object) [
+                'amount' => $order['amount'],
+                'order_id' => $order['id'],
+                'full_name' => $validated['full_name'],
+                'email' => $validated['email'],
+                'whatsapp' => $validated['whatsapp']
+            ]
+        ]);
     }
+
 
     public function apiIndex(Request $request)
     {
@@ -82,7 +152,7 @@ class BookingController extends Controller
                 'nullable',
                 'string',
                 'max:255',
-                Rule::requiredIf(fn () => $request->input('asnaan_for') !== 'myself'),
+                Rule::requiredIf(fn() => $request->input('asnaan_for') !== 'myself'),
             ],
             'purpose' => [
                 'required',
@@ -102,12 +172,12 @@ class BookingController extends Controller
                 'nullable',
                 'string',
                 'max:255',
-                Rule::requiredIf(fn () => $request->input('purpose') === 'other'),
+                Rule::requiredIf(fn() => $request->input('purpose') === 'other'),
             ],
             'birthday_date' => [
                 'nullable',
                 'date',
-                Rule::requiredIf(fn () => $request->input('purpose') === 'birthday'),
+                Rule::requiredIf(fn() => $request->input('purpose') === 'birthday'),
             ],
             'additional_message' => ['nullable', 'string'],
             'photo' => ['required', 'image', 'max:5120'],
@@ -118,7 +188,7 @@ class BookingController extends Controller
             'status' => ['nullable', 'string', 'max:50'],
         ]);
 
-         if ($request->hasFile('photo')) {
+        if ($request->hasFile('photo')) {
             $file_name = time() . '.' . $request->photo->extension();
             $request->photo->move(public_path('uploads/booking'), $file_name);
         } else {
@@ -128,9 +198,10 @@ class BookingController extends Controller
         $validated['reveal_name'] = $request->boolean('reveal_name');
         $validated['post_instagram'] = $request->boolean('post_instagram');
 
-        $param['amount'] = 10;
-        $param['receipt_number'] =  "rcpt_" . time();
-        $order =  $this->create_razorpay_order($param);
+        $amount = $validated['post_instagram'] ? 460 : 60;
+        $param['amount'] = $amount;
+        $param['receipt_number'] = "rcpt_" . time();
+        $order = $this->create_razorpay_order($param);
         $validated['order_id'] = $order['id'];
         $validated['amount'] = $order['amount'];
         return Booking::create($validated);
@@ -161,8 +232,10 @@ class BookingController extends Controller
     public function create_razorpay_order($param)
     {
 
-        $key_id = "rzp_test_Rj686Usm58CJj2";
-        $key_secret = "8g7a0711F1PQQb0fLZoAYCTL";
+        // $key_id = "rzp_test_Rj686Usm58CJj2";
+        // $key_secret = "8g7a0711F1PQQb0fLZoAYCTL";
+        $key_id= "rzp_live_Rl0qm0AlIUKZUF";
+        $key_secret= "G7ECHzqelsHCsjAhrC9cRV88";
 
         $api_url = "https://api.razorpay.com/v1/orders";
 

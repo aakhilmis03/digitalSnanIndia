@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Book Digital Asnaan - Sacred Ganga Bath Service')
+@section('title', 'Book Digital Snan - Sacred Ganga Bath Service')
 
 @section('content')
 
@@ -9,10 +9,10 @@
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
       <div class="text-center">
         <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">
-          Book Your Digital Asnaan
+          Book Your Digital Snan
         </h1>
         <p class="text-lg text-gray-600 max-w-3xl mx-auto">
-          Fill in the details below to book your sacred Ganga bath at Har Ki Pauri, Haridwar
+        Book Your Digital Snan. Fill in the details below to book your digital snan (virtual dip).
         </p>
       </div>
     </div>
@@ -24,6 +24,12 @@
       @if (session('status'))
         <div class="mb-8 rounded-lg bg-green-50 border border-green-200 px-4 py-3 text-green-800">
           {{ session('status') }}
+        </div>
+      @endif
+
+      @if (session('error'))
+        <div class="mb-8 rounded-lg bg-red-50 border border-red-200 px-4 py-3 text-red-800">
+          {{ session('error') }}
         </div>
       @endif
 
@@ -75,10 +81,11 @@
         <!-- Form Header -->
         <div class="bg-gradient-to-r from-orange-600 to-red-600 px-6 py-4">
           <h2 class="text-2xl font-bold text-white">Booking Details</h2>
-          <p class="text-orange-100 text-sm">Please provide accurate information for your Digital Asnaan</p>
+          <p class="text-orange-100 text-sm">Please provide accurate information for your Digital Snan</p>
         </div>
 
-        <form action="{{ url('/book/submit') }}" method="POST" enctype="multipart/form-data" class="p-6 md:p-8 space-y-6">
+        <form id="booking_form" action="{{ url('/book/submit') }}" method="POST" enctype="multipart/form-data"
+          class="p-6 md:p-8 space-y-6">
           @csrf
 
           <!-- Personal Information -->
@@ -103,16 +110,17 @@
                 </label>
                 <input type="tel" name="whatsapp" required
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
-                  placeholder="+91 9876543210">
+                  placeholder="9876543210" pattern="^[0-9]{10}$" 
+                    maxlength="10" inputmode="numeric" title="Please enter a valid 10-digit phone number" oninput="this.value = this.value.replace(/[^0-9]/g, '');" >
               </div>
             </div>
 
             <div class="grid md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-2">
-                  Email Address
+                  Email Address <span class="text-red-600">*</span>
                 </label>
-                <input type="email" name="email"
+                <input type="email" name="email" required
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
                   placeholder="your.email@example.com">
               </div>
@@ -140,12 +148,12 @@
           <!-- Asnaan Details -->
           <div class="space-y-4">
             <h3 class="text-lg font-bold text-gray-900 border-b-2 border-orange-200 pb-2">
-              🙏 Asnaan Details
+              🙏 Snan Details
             </h3>
 
             <div>
               <label class="block text-sm font-semibold text-gray-700 mb-2">
-                Who is this Asnaan for? <span class="text-red-600">*</span>
+                Who is this Snan for? <span class="text-red-600">*</span>
               </label>
               <select name="asnaan_for" id="asnaan_for" required
                 class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors">
@@ -157,62 +165,106 @@
               </select>
             </div>
 
-            <div id="person_name_field" style="display:none;">
-              <label class="block text-sm font-semibold text-gray-700 mb-2">
-                Person's Full Name <span class="text-red-600">*</span>
-              </label>
-              <input type="text" name="person_name"
-                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
-                placeholder="Enter the person's name">
+            <!-- Guidelines Section -->
+            <div class="bg-amber-50 border-2 border-amber-400 rounded-lg p-5 shadow-sm">
+              <h4 class="font-bold text-gray-900 mb-3 flex items-center gap-2 text-base">
+                <span class="text-2xl">⚠️</span> Important Guidelines - Please Read Carefully
+              </h4>
+              <ul class="space-y-2 text-sm text-gray-800 mb-4 ml-2">
+                <li class="flex items-start gap-2">
+                  <span class="text-red-600 font-bold text-lg">✗</span>
+                  <span>Snan would <strong>NOT</strong> be done for the purpose of finding suitable match for
+                    marriage.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-red-600 font-bold text-lg">✗</span>
+                  <span>Snan would <strong>NOT</strong> be done for the purpose of finding
+                    boyfriend/girlfriend/huzz/rizz.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-red-600 font-bold text-lg">✗</span>
+                  <span>Snan would <strong>NOT</strong> be done for early marriage or for getting married soon.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-green-600 font-bold text-lg">✓</span>
+                  <span><strong>However</strong>, if the marriage is <strong>already fixed</strong> with a person, then
+                    the snan can be done for the would-be-couple.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                  <span class="text-green-600 font-bold text-lg">✓</span>
+                  <span>If the engagement has <strong>already been fixed</strong>, then the snan can be done for the
+                    would-be-couple.</span>
+                </li>
+              </ul>
+              <button type="button" id="acknowledge_btn"
+                class="w-full bg-orange-600 hover:bg-orange-700 text-white font-bold py-3 px-6 rounded-lg transition-all transform hover:scale-105 active:scale-95">
+                ✋ I Understand and Agree to These Guidelines
+              </button>
             </div>
+            <div id="form_start"></div>
+            <br>
+            <!-- Remaining Fields (Initially Disabled) -->
+            <div id="remaining_fields">
+              <div id="person_name_field" style="display:none;">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                  Person's Full Name <span class="text-red-600">*</span>
+                </label>
+                <input type="text" name="person_name" id="person_name"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
+                  placeholder="Enter the person's name">
+              </div>
 
-            <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-2">
-                Purpose/Reason for Asnaan <span class="text-red-600">*</span>
-              </label>
-              <select name="purpose" id="purpose" required
-                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors">
-                <option value="">Select Purpose</option>
-                <option value="birthday">Birthday Wishes 🎂</option>
-                <option value="exam">Best of Luck for Exams 📚</option>
-                <option value="health">Health & Well-being 💚</option>
-                <option value="spiritual">Spiritual Purification 🕉️</option>
-                <option value="success">Success & Prosperity 🌟</option>
-                <option value="marriage">Marriage/Anniversary 💑</option>
-                <option value="new_job">New Job/Business 💼</option>
-                <option value="general">General Blessings 🙏</option>
-                <option value="other">Other (Please Specify)</option>
-              </select>
-            </div>
+              <div>
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                  Purpose/Reason for Snan <span class="text-red-600">*</span>
+                </label>
+                <select name="purpose" id="purpose" required
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors">
+                  <option value="">Select Purpose</option>
+                  <option value="birthday">Birthday Wishes 🎂</option>
+                  <option value="exam">Best of Luck for Exams 📚</option>
+                  <option value="health">Health & Well-being 💚</option>
+                  <option value="spiritual">Spiritual Purification 🕉️</option>
+                  <option value="success">Success & Prosperity 🌟</option>
+                  <option value="marriage">Marriage/Anniversary 💑</option>
+                  <option value="new_job">New Job/Business 💼</option>
+                  <option value="general">General Blessings 🙏</option>
+                  <option value="other">Other (Please Specify)</option>
+                </select>
+              </div>
 
-            <div id="other_purpose_field" style="display:none;">
-              <label class="block text-sm font-semibold text-gray-700 mb-2">
-                Please Specify Purpose <span class="text-red-600">*</span>
-              </label>
-              <input type="text" name="other_purpose"
-                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
-                placeholder="Enter your specific purpose">
-            </div>
+              <div id="other_purpose_field" style="display:none;">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                  Please Specify Purpose <span class="text-red-600">*</span>
+                </label>
+                <input type="text" name="other_purpose" id="other_purpose"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
+                  placeholder="Enter your specific purpose">
+              </div>
 
-            <div id="birthday_date_field" style="display:none;">
-              <label class="block text-sm font-semibold text-gray-700 mb-2">
-                Birthday Date <span class="text-red-600">*</span>
-              </label>
-              <input type="date" name="birthday_date"
-                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors">
-              <p class="text-xs text-gray-500 mt-1">⏰ We can perform the Asnaan before the actual date and post on
-                Instagram on the birthday</p>
-            </div>
+              <div id="birthday_date_field" style="display:none;">
+                <label class="block text-sm font-semibold text-gray-700 mb-2">
+                  Birthday Date <span class="text-red-600">*</span>
+                </label>
+                <input type="date" name="birthday_date" id="birthday_date"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors">
+                <p class="text-xs text-gray-500 mt-1">⏰ We can perform the Snan before the actual date and post on
+                  Instagram on the birthday</p>
+              </div>
 
-            <div>
-              <label class="block text-sm font-semibold text-gray-700 mb-2">
-                Additional Message/Prayer (Optional)
-              </label>
-              <textarea name="additional_message" rows="3"
-                class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
-                placeholder="Any specific prayers or messages you'd like to include..."></textarea>
+              <div>
+               <label class="block text-sm font-semibold text-gray-700 mb-2">
+                  Additional Message/Prayer (Optional)
+                </label>
+                <textarea name="additional_message" id="additional_message" rows="3" maxlength="200"
+                  class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors"
+                  placeholder="Inappropriate words/phrases/sentences in the message submitted by you will be left out/not spoken by Deepak Goel while doing snan. Please be ready for it. What is inappropriate is sole discretion of Deepak Goel"></textarea>
+                <p id="char_count" class="text-xs text-gray-500 mt-1">0 / 200 characters</p>
+
+              </div>
             </div>
           </div>
+
 
           <!-- Photo Upload -->
           <div class="space-y-4">
@@ -235,6 +287,7 @@
                     <li>• Upload a clear, appropriate photo</li>
                     <li>• Photo should be respectful and suitable for religious ritual</li>
                     <li>• We may ask you to change the photo if not appropriate</li>
+                    <li>• Dont submit photo of your pet animals. Snan will not not be done of any animal</li>
                     <li>• Accepted formats: JPG, PNG, JPEG (Max 5MB)</li>
                   </ul>
                 </div>
@@ -301,20 +354,9 @@
             </div>
 
             <div class="space-y-3">
-              <div class="flex items-start">
-                <div class="flex items-center h-5">
-                  <input id="reveal_name" name="reveal_name" type="checkbox" value="1"
-                    class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded">
-                </div>
-                <div class="ml-3">
-                  <label for="reveal_name" class="font-medium text-gray-700">
-                    Reveal My Name to Deepak Goel (Digital Snan Guru)
-                  </label>
-                  <p class="text-sm text-gray-500">If unchecked, your identity will remain anonymous</p>
-                </div>
-              </div>
-
-              <div class="flex items-start">
+                
+                
+              <div  class="flex items-start">
                 <div class="flex items-center h-5">
                   <input id="post_instagram" name="post_instagram" type="checkbox" value="1"
                     class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded">
@@ -323,9 +365,24 @@
                   <label for="post_instagram" class="font-medium text-gray-700">
                     Post Video on Instagram Account
                   </label>
-                  <p class="text-sm text-gray-500">Your Asnaan video will be shared on our Instagram</p>
+                  <p class="text-sm text-gray-500">Your Snan video will be shared on our Instagram</p>
                 </div>
               </div>
+              
+              <div class="flex items-start">
+                <div class="flex items-center h-5">
+                  <input id="reveal_name" name="reveal_name" type="checkbox" value="1"
+                    class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded">
+                </div>
+                <div class="ml-3">
+                  <label for="reveal_name" class="font-medium text-gray-700">
+                    Reveal My Name to Deepak Goel for Instagram Post (Digital Snan Guru)
+                  </label>
+                  <p class="text-sm text-gray-500">If unchecked, your identity will remain anonymous</p>
+                </div>
+              </div>
+
+
             </div>
 
             <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-lg">
@@ -348,18 +405,18 @@
             </div>
           </div>
 
-          <!-- Preferred Date -->
-          <div class="space-y-4">
+          <!-- Posting Video Date -->
+          <div id="preferred_section" class="space-y-4">
             <h3 class="text-lg font-bold text-gray-900 border-b-2 border-orange-200 pb-2">
-              📅 Preferred Date & Time
+              📅 Posting Video On Instagram
             </h3>
 
             <div class="grid md:grid-cols-2 gap-4">
               <div>
                 <label class="block text-sm font-semibold text-gray-700 mb-2">
-                  Preferred Date for Asnaan
+                  Preferred Date for Posting <span class="text-red-600">*</span>
                 </label>
-                <input type="date" name="preferred_date" min="{{ date('Y-m-d') }}"
+                <input type="date" name="preferred_date" min="{{ date('Y-m-d', strtotime('+2 day')) }}"
                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors">
                 <p class="text-xs text-gray-500 mt-1">Leave blank for earliest available date</p>
               </div>
@@ -380,36 +437,152 @@
           </div>
 
           <!-- Terms & Conditions -->
+          <!--<div class="space-y-4">-->
+          <!--  <div class="flex items-start">-->
+          <!--    <div class="flex items-center h-5">-->
+          <!--      <input id="terms" name="terms" type="checkbox" required-->
+          <!--        class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded">-->
+          <!--    </div>-->
+          <!--    <div class="ml-3">-->
+          <!--      <label for="terms" class="font-medium text-gray-700">-->
+          <!--        I agree to the Terms & Conditions <span class="text-red-600">*</span>-->
+          <!--      </label>-->
+          <!--      <p class="text-sm text-gray-500">-->
+          <!--        I understand that the photo must be appropriate, and I consent to the service being performed according-->
+          <!--        to the options selected above.-->
+          <!--      </p>-->
+          <!--    </div>-->
+          <!--  </div> -->
+          <!--</div>-->
+          
           <div class="space-y-4">
-            <div class="flex items-start">
-              <div class="flex items-center h-5">
-                <input id="terms" name="terms" type="checkbox" required
-                  class="h-4 w-4 text-orange-600 focus:ring-orange-500 border-gray-300 rounded">
-              </div>
-              <div class="ml-3">
-                <label for="terms" class="font-medium text-gray-700">
-                  I agree to the Terms & Conditions <span class="text-red-600">*</span>
-                </label>
-                <p class="text-sm text-gray-500">
-                  I understand that the photo must be appropriate, and I consent to the service being performed according
-                  to the options selected above.
-                </p>
+             <!--Attention-Grabbing Alert Box -->
+            <div
+              class="bg-gradient-to-r from-orange-50 via-red-50 to-orange-50 border-2 border-orange-400 rounded-xl p-5 shadow-lg">
+              <div class="flex items-start gap-4">
+                <div class="flex-shrink-0">
+                   <!--Animated Alert Icon -->
+                  <div class="relative">
+                    <svg class="h-8 w-8 text-orange-600 animate-pulse" fill="currentColor" viewBox="0 0 20 20">
+                      <path fill-rule="evenodd"
+                        d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z"
+                        clip-rule="evenodd" />
+                    </svg>
+                    <span class="absolute -top-1 -right-1 flex h-3 w-3">
+                      <span
+                        class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                      <span class="relative inline-flex rounded-full h-3 w-3 bg-red-500"></span>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="flex-1">
+                  <h4 class="text-lg font-bold text-gray-900 mb-2 flex items-center gap-2">
+                   Action Required
+                  </h4>
+                  <p class="text-sm text-gray-800 mb-3 leading-relaxed">
+                    Before submitting your booking, you <strong class="text-red-600">MUST</strong> read and accept our
+                    Terms & Conditions.
+                    Click the button below to review all 7 important terms.
+                  </p>
+
+                   <!--Prominent CTA Button -->
+                  <button type="button" id="open_terms_modal"
+                    class="inline-flex items-center gap-2 px-6 py-3 bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold rounded-lg shadow-lg hover:from-orange-700 hover:to-red-700 transform hover:scale-105 transition-all duration-200">
+                    <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                    </svg>
+                    Read Terms & Conditions (Required)
+                  </button>
+                </div>
               </div>
             </div>
+
+             <!--Terms Accepted Confirmation (Hidden by Default) -->
+            <div id="terms_accepted_display" class="hidden">
+              <div
+                class="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-500 rounded-xl p-5 shadow-lg animate-slideIn">
+                <div class="flex items-center justify-between">
+                  <div class="flex items-center gap-3">
+                    <div class="flex-shrink-0">
+                      <div class="h-10 w-10 bg-green-500 rounded-full flex items-center justify-center">
+                        <svg class="h-6 w-6 text-white" fill="currentColor" viewBox="0 0 20 20">
+                          <path fill-rule="evenodd"
+                            d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z"
+                            clip-rule="evenodd" />
+                        </svg>
+                      </div>
+                    </div>
+                    <div>
+                      <p class="text-lg font-bold text-green-800">✓ Terms & Conditions Accepted</p>
+                      <p class="text-sm text-green-700">You can now proceed with your booking</p>
+                    </div>
+                  </div>
+                  <button type="button" id="review_terms"
+                    class="px-4 py-2 text-sm font-semibold text-green-700 bg-green-100 rounded-lg hover:bg-green-200 transition-colors border border-green-300">
+                    📄 Review Again
+                  </button>
+                </div>
+              </div>
+            </div>
+
+             Not Accepted Warning (Shows when trying to submit without accepting) 
+            <div id="terms_warning" class="hidden">
+              <div class="bg-red-50 border-2 border-red-400 rounded-xl p-4 shadow-md">
+                <div class="flex items-start gap-3">
+                  <svg class="h-6 w-6 text-red-600 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fill-rule="evenodd"
+                      d="M10 18a8 8 0 100-16 8 8 0 000 16zM8.707 7.293a1 1 0 00-1.414 1.414L8.586 10l-1.293 1.293a1 1 0 101.414 1.414L10 11.414l1.293 1.293a1 1 0 001.414-1.414L11.414 10l1.293-1.293a1 1 0 00-1.414-1.414L10 8.586 8.707 7.293z"
+                      clip-rule="evenodd" />
+                  </svg>
+                  <div>
+                    <p class="font-bold text-red-800 text-sm">Terms & Conditions Not Accepted</p>
+                    <p class="text-sm text-red-700 mt-1">Please read and accept the Terms & Conditions before submitting
+                      your booking.</p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <input type="hidden" id="terms_accepted" name="terms_accepted" value="0">
           </div>
+
+          <style>
+            @keyframes slideIn {
+              from {
+                opacity: 0;
+                transform: translateY(-10px);
+              }
+
+              to {
+                opacity: 1;
+                transform: translateY(0);
+              }
+            }
+
+            .animate-slideIn {
+              animation: slideIn 0.4s ease-out;
+            }
+          </style>
+
+          <input type="hidden" id="terms_accepted" name="terms_accepted" value="0">
+      </div>
+          
+          
           <!-- Dynamic Price Box -->
           <div id="price_box" class="mb-6 p-4 bg-orange-50 border border-orange-300 rounded-lg text-center">
             <p class="text-lg font-bold text-gray-900">
               Total Amount: ₹<span id="total_price">60</span>
             </p>
             <p class="text-sm text-gray-600 mt-1">
-              (₹60 for standard Digital Asnaan)
+              (₹60 for standard Digital Snan)
             </p>
           </div>
 
           <!-- Submit Button -->
           <div class="pt-6 border-t border-gray-200">
-            <button id="submit_btn" type="submit" disabled
+            <button id="submit_btn" type="button" disabled
               class="w-full bg-gradient-to-r from-gray-400 to-gray-500 text-white font-bold py-4 px-6 rounded-lg shadow-lg transition-all duration-200 flex items-center justify-center gap-2 cursor-not-allowed opacity-60">
               <svg class="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
@@ -418,63 +591,265 @@
             </button>
 
             <p class="text-center text-sm text-gray-500 mt-4">
-              📱 You will receive confirmation on WhatsApp within 24 hours
+              📱 You will receive confirmation of payment on mail-Id
             </p>
           </div>
         </form>
       </div>
-
-      <!-- Contact Alternative -->
-      <div class="mt-12 text-center">
-        <p class="text-gray-600 mb-4">Prefer to book via WhatsApp directly?</p>
-        <a href="https://wa.me/919999999999?text=Hello%2C%20I%20want%20to%20book%20a%20Digital%20Asnaan" target="_blank"
-          class="inline-flex items-center justify-center px-8 py-4 bg-green-600 hover:bg-green-700 text-white font-bold rounded-lg shadow-lg transition-all duration-200">
-          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" viewBox="0 0 24 24" fill="currentColor">
-            <path
-              d="M20.52 3.48A11.8 11.8 0 0 0 12 0C5.37 0 0 5.37 0 12c0 2.11.55 4.08 1.6 5.83L0 24l6.48-1.68A11.8 11.8 0 0 0 12 24c6.63 0 12-5.37 12-12 0-3.19-1.24-6.16-3.48-8.52zM12 21.5c-1.27 0-2.52-.2-3.68-.6l-.26-.09-3.86 1 1.03-3.75-.08-.28A9.5 9.5 0 1 1 21.5 12 9.5 9.5 0 0 1 12 21.5z" />
-          </svg>
-          Contact via WhatsApp
-        </a>
-      </div>
     </div>
+    
+     Terms & Conditions Modal 
+          <div id="terms_modal"
+            class="hidden fixed inset-0 bg-black bg-opacity-50 z-50 flex items-center justify-center p-4">
+            <div class="bg-white rounded-2xl shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-hidden">
+        
+              <div class="bg-gradient-to-r from-orange-600 to-red-600 px-6 py-4">
+                <h3 class="text-2xl font-bold text-white">Terms & Conditions</h3>
+                <p class="text-orange-100 text-sm mt-1">Please read carefully before proceeding</p>
+              </div>
+
+         
+              <div class="p-6 overflow-y-auto max-h-[60vh]">
+                <div class="space-y-4">
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex-shrink-0 w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">1</span>
+                    <p class="text-gray-700 text-sm pt-1">
+                      <strong>Video Delivery:</strong> The video will be delivered through whatsapp number provided by you
+                      in
+                      24-25 hours after booking. If the number is incorrect, no video will be provided and money will not
+                      be refunded.
+                    </p>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex-shrink-0 w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">2</span>
+                    <p class="text-gray-700 text-sm pt-1">
+                      <strong>Discretion:</strong> Right to refusal to do snan for a particular photo is reserved by
+                      Deepak Goel.
+                    </p>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex-shrink-0 w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">3</span>
+                    <p class="text-gray-700 text-sm pt-1">
+                      <strong>Pronounciation:</strong> Precise pronunciation of the name/names of the people in the photo
+                      is not guaranteed.
+                    </p>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex-shrink-0 w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">4</span>
+                    <p class="text-gray-700 text-sm pt-1">
+                      <strong>Restrictions:</strong> If you put any adjective/adverb/fun word before or after the names of the people
+                      in the photo, such words would not be spoken by Deepak Goel.
+                    </p>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex-shrink-0 w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">5</span>
+                    <p class="text-gray-700 text-sm pt-1">
+                      <strong>Ineligibility:</strong> If you put photo or any organisation/business/NGO in the
+                      website, snan would not be done and money will not be refunded.
+                    </p>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex-shrink-0 w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">6</span>
+                    <p class="text-gray-700 text-sm pt-1">
+                      <strong>Group:</strong> If you have a group photo, no group name will be allowed. You can
+                      put “Abhishek and friends”, for example, if one of the people in the photo is Abhishek. If you put
+                      group name, snan would not be done and money would not be refunded.
+                    </p>
+                  </div>
+
+                  <div class="flex items-start gap-3">
+                    <span
+                      class="flex-shrink-0 w-7 h-7 bg-orange-100 text-orange-600 rounded-full flex items-center justify-center font-bold text-sm">7</span>
+                    <p class="text-gray-700 text-sm pt-1">
+                      <strong>Nonrefundable:</strong> If the service is booked here and later cancelled by you, no
+                      money would be refunded.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+       
+              <div class="bg-gray-50 px-6 py-4 border-t border-gray-200 flex gap-3">
+                <button type="button" id="decline_terms"
+                  class="flex-1 px-4 py-3 border-2 border-gray-300 text-gray-700 font-semibold rounded-lg hover:bg-gray-100 transition-colors">
+                  Decline
+                </button>
+                <button type="button" id="accept_terms"
+                  class="flex-1 px-4 py-3 bg-gradient-to-r from-orange-600 to-red-600 text-white font-bold rounded-lg hover:from-orange-700 hover:to-red-700 transition-all transform hover:scale-105">
+                  I Agree & Accept
+                </button>
+              </div>
+            </div>
+          </div>
   </section>
-<script>
-document.addEventListener("DOMContentLoaded", function () {
-    const instaCheckbox = document.getElementById("post_instagram");
-    const totalPrice = document.getElementById("total_price");
-    const priceBox = document.getElementById("price_box");
+  
+    <script>
+       document.addEventListener("DOMContentLoaded", function () {
+      const checkbox = document.getElementById('post_instagram');
+      const section = document.getElementById('preferred_section');
+      const preferredDateInput = document.querySelector('input[name="preferred_date"]');
 
-    function updatePrice() {
+      // Initial state
+      section.classList.toggle('hidden', !checkbox.checked);
+      preferredDateInput.required = checkbox.checked; // Set initial required state
+
+      // Toggle on checkbox change
+      checkbox.addEventListener('change', function () {
+        section.classList.toggle('hidden', !this.checked);
+        preferredDateInput.required = this.checked; // Make date required if checked
+      });
+    });
+
+  </script>
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const instaCheckbox = document.getElementById("post_instagram");
+      const totalPrice = document.getElementById("total_price");
+      const priceBox = document.getElementById("price_box");
+
+      function updatePrice() {
         if (instaCheckbox.checked) {
-            totalPrice.textContent = "460";
-            priceBox.innerHTML = `
-                <p class="text-lg font-bold text-gray-900">
-                    Total Amount: ₹460
-                </p>
-                <p class="text-sm text-gray-700 mt-1 font-semibold">
-                    Includes Instagram Posting Charge (₹400 extra)
-                </p>
-            `;
+          totalPrice.textContent = "460";
+          priceBox.innerHTML = `
+                          <p class="text-lg font-bold text-gray-900">
+                              Total Amount: ₹460
+                          </p>
+                          <p class="text-sm text-gray-700 mt-1 font-semibold">
+                              Includes Instagram Posting Charge (₹400 extra)
+                          </p>
+                      `;
         } else {
-            totalPrice.textContent = "60";
-            priceBox.innerHTML = `
-                <p class="text-lg font-bold text-gray-900">
-                    Total Amount: ₹60
-                </p>
-                <p class="text-sm text-gray-600 mt-1">
-                    Standard Digital Asnaan Price
-                </p>
-            `;
+          totalPrice.textContent = "60";
+          priceBox.innerHTML = `
+                          <p class="text-lg font-bold text-gray-900">
+                              Total Amount: ₹60
+                          </p>
+                          <p class="text-sm text-gray-600 mt-1">
+                              Standard Digital Asnaan Price
+                          </p>
+                      `;
         }
-    }
+      }
 
-    instaCheckbox.addEventListener("change", updatePrice);
-});
+      instaCheckbox.addEventListener("change", updatePrice);
+    });
+  </script>
+
+
+  <!-- JavaScript for Guidelines -->
+
+  <script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const acknowledgeBtn = document.getElementById('acknowledge_btn');
+    const remainingFields = document.getElementById('remaining_fields');
+    const formStart = document.getElementById('form_start');
+    const allInputs = remainingFields.querySelectorAll('input, select, textarea');
+
+    // Initially disable all fields
+    allInputs.forEach(input => input.disabled = true);
+    remainingFields.style.opacity = '0.4';
+    remainingFields.style.pointerEvents = 'none';
+
+    // Handle acknowledgment button
+    acknowledgeBtn.addEventListener('click', () => {
+      // Enable all fields
+      allInputs.forEach(input => input.disabled = false);
+      remainingFields.style.opacity = '1';
+      remainingFields.style.pointerEvents = 'auto';
+
+      // Change button appearance
+      acknowledgeBtn.innerHTML = '✅ Guidelines Acknowledged';
+      acknowledgeBtn.classList.remove('bg-orange-600', 'hover:bg-orange-700');
+      acknowledgeBtn.classList.add('bg-green-600', 'cursor-not-allowed');
+      acknowledgeBtn.disabled = true;
+
+      // Smooth scroll to start of the remaining fields
+      setTimeout(() => {
+        const yOffset = -20; // adjust if needed
+        const y = formStart.getBoundingClientRect().top + window.pageYOffset + yOffset;
+        window.scrollTo({ top: y, behavior: 'smooth' });
+
+        // Auto-focus the first visible input/select/textarea
+        for (let input of allInputs) {
+          if (input.offsetParent !== null) { // check if visible
+            input.focus();
+            break;
+          }
+        }
+      }, 150); // small delay for layout to settle
+    });
+
+    // Show/hide person name field
+    document.getElementById('asnaan_for').addEventListener('change', function() {
+      const personNameField = document.getElementById('person_name_field');
+      const personNameInput = document.getElementById('person_name');
+      if (this.value !== 'myself' && this.value !== '') {
+        personNameField.style.display = 'block';
+        personNameInput.required = true;
+      } else {
+        personNameField.style.display = 'none';
+        personNameInput.required = false;
+        personNameInput.value = '';
+      }
+    });
+
+    // Show/hide other purpose and birthday fields
+    document.getElementById('purpose').addEventListener('change', function() {
+      const otherPurposeField = document.getElementById('other_purpose_field');
+      const otherPurposeInput = document.getElementById('other_purpose');
+      const birthdayDateField = document.getElementById('birthday_date_field');
+      const birthdayDateInput = document.getElementById('birthday_date');
+
+      if (this.value === 'other') {
+        otherPurposeField.style.display = 'block';
+        otherPurposeInput.required = true;
+      } else {
+        otherPurposeField.style.display = 'none';
+        otherPurposeInput.required = false;
+        otherPurposeInput.value = '';
+      }
+
+      if (this.value === 'birthday') {
+        birthdayDateField.style.display = 'block';
+        birthdayDateInput.required = true;
+      } else {
+        birthdayDateField.style.display = 'none';
+        birthdayDateInput.required = false;
+        birthdayDateInput.value = '';
+      }
+    });
+  });
 </script>
 
+
+
   <!-- JavaScript for Dynamic Fields -->
-  <script>
+ <script>
     document.addEventListener('DOMContentLoaded', function () {
+      // Get form and button references at the top
+      const bookingForm = document.getElementById('booking_form');
+      const submitBtn = document.getElementById('submit_btn');
+
+      // Terms & Conditions Modal Logic
+      const termsModal = document.getElementById('terms_modal');
+      const openTermsBtn = document.getElementById('open_terms_modal');
+      const acceptTermsBtn = document.getElementById('accept_terms');
+      const declineTermsBtn = document.getElementById('decline_terms');
+      const reviewTermsBtn = document.getElementById('review_terms');
+      const termsAcceptedInput = document.getElementById('terms_accepted');
+      const termsAcceptedDisplay = document.getElementById('terms_accepted_display');
+      const termsWarning = document.getElementById('terms_warning');
 
       // Show/hide person name field based on "asnaan for" selection
       const asnaanForSelect = document.getElementById('asnaan_for');
@@ -496,7 +871,6 @@ document.addEventListener("DOMContentLoaded", function () {
       const birthdayDateField = document.getElementById('birthday_date_field');
 
       const triggerPurposeChange = () => {
-        // Handle "other" purpose
         if (purposeSelect.value === 'other') {
           otherPurposeField.style.display = 'block';
           otherPurposeField.querySelector('input').setAttribute('required', 'required');
@@ -505,7 +879,6 @@ document.addEventListener("DOMContentLoaded", function () {
           otherPurposeField.querySelector('input').removeAttribute('required');
         }
 
-        // Handle birthday purpose
         if (purposeSelect.value === 'birthday') {
           birthdayDateField.style.display = 'block';
           birthdayDateField.querySelector('input').setAttribute('required', 'required');
@@ -597,12 +970,56 @@ document.addEventListener("DOMContentLoaded", function () {
       asnaanForSelect.dispatchEvent(new Event('change'));
       triggerPurposeChange();
 
-      // Enable/disable submit button based on terms checkbox
-      const termsCheckbox = document.getElementById('terms');
-      const submitBtn = document.getElementById('submit_btn');
+      // ============= TERMS & CONDITIONS MODAL =============
 
-      const updateSubmitButton = () => {
-        if (termsCheckbox.checked) {
+      // Open modal
+      openTermsBtn?.addEventListener('click', () => {
+        termsModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        termsWarning?.classList.add('hidden');
+      });
+
+      // Review terms again
+      reviewTermsBtn?.addEventListener('click', () => {
+        termsModal.classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+      });
+
+      // Accept terms
+      acceptTermsBtn?.addEventListener('click', () => {
+        termsAcceptedInput.value = '1';
+        termsAcceptedDisplay.classList.remove('hidden');
+        termsWarning?.classList.add('hidden');
+        termsModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        updateSubmitButtonState();
+
+        // Scroll to confirmation
+        setTimeout(() => {
+          termsAcceptedDisplay.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }, 100);
+      });
+
+      // Decline terms
+      declineTermsBtn?.addEventListener('click', () => {
+        termsAcceptedInput.value = '0';
+        termsAcceptedDisplay.classList.add('hidden');
+        termsModal.classList.add('hidden');
+        document.body.style.overflow = '';
+        updateSubmitButtonState();
+      });
+
+      // Close modal on outside click
+      termsModal?.addEventListener('click', (e) => {
+        if (e.target === termsModal) {
+          termsModal.classList.add('hidden');
+          document.body.style.overflow = '';
+        }
+      });
+
+      // Update submit button state based on terms acceptance
+      function updateSubmitButtonState() {
+        if (termsAcceptedInput.value === '1') {
           submitBtn.disabled = false;
           submitBtn.classList.remove('from-gray-400', 'to-gray-500', 'cursor-not-allowed', 'opacity-60');
           submitBtn.classList.add('from-orange-600', 'to-red-600', 'hover:from-orange-700', 'hover:to-red-700', 'transform', 'hover:scale-105');
@@ -611,11 +1028,101 @@ document.addEventListener("DOMContentLoaded", function () {
           submitBtn.classList.remove('from-orange-600', 'to-red-600', 'hover:from-orange-700', 'hover:to-red-700', 'transform', 'hover:scale-105');
           submitBtn.classList.add('from-gray-400', 'to-gray-500', 'cursor-not-allowed', 'opacity-60');
         }
-      };
+      }
 
-      termsCheckbox?.addEventListener('change', updateSubmitButton);
-      updateSubmitButton(); // Initial state
+      // Initial state
+      updateSubmitButtonState();
+
+      // ============= FORM SUBMISSION =============
+
+      // Prevent default form submission
+      bookingForm?.addEventListener('submit', function (e) {
+        e.preventDefault();
+      });
+
+      // Handle submit button click
+      submitBtn?.addEventListener('click', async function (e) {
+        e.preventDefault();
+
+        // Check if terms are accepted FIRST
+        if (termsAcceptedInput.value !== '1') {
+          termsWarning?.classList.remove('hidden');
+          setTimeout(() => {
+            termsWarning?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          }, 100);
+          setTimeout(() => {
+            termsWarning?.classList.add('hidden');
+          }, 5000);
+          return;
+        }
+
+        // Validate form
+        if (!bookingForm.checkValidity()) {
+          bookingForm.reportValidity();
+          return;
+        }
+
+        // Disable button and show loading
+        submitBtn.disabled = true;
+        const originalText = submitBtn.innerHTML;
+        submitBtn.innerHTML = `
+        <svg class="animate-spin h-5 w-5 mr-3 inline-block" viewBox="0 0 24 24">
+          <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle>
+          <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+        </svg>
+        <span>Processing...</span>
+      `;
+
+        try {
+          // Create FormData
+          const formData = new FormData(bookingForm);
+
+          // Send AJAX request to create order
+          const response = await fetch(bookingForm.action, {
+            method: "POST",
+            body: formData,
+            headers: {
+              'X-Requested-With': 'XMLHttpRequest',
+              'Accept': 'application/json'
+            }
+          });
+
+          const data = await response.json();
+
+          if (!response.ok || !data.redirect_url) {
+            throw new Error(data.message || 'Something went wrong! Please try again.');
+          }
+
+          // Redirect to payment page
+          window.location.href = data.redirect_url;
+
+        } catch (error) {
+          console.error('Submission error:', error);
+          alert(error.message || 'An error occurred. Please try again.');
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalText;
+          updateSubmitButtonState();
+        }
+      });
     });
   </script>
+
+<!--//live character count-->
+<script>
+  const textarea = document.getElementById('additional_message');
+  const charCount = document.getElementById('char_count');
+  const maxChars = 200;
+
+  textarea.addEventListener('input', () => {
+    const currentLength = textarea.value.length;
+    charCount.textContent = `${currentLength} / ${maxChars} characters`;
+    
+    // Optional: prevent typing beyond max
+    if (currentLength > maxChars) {
+      textarea.value = textarea.value.slice(0, maxChars);
+    }
+  });
+</script>
+
 
 @endsection

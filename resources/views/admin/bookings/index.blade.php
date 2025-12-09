@@ -1,10 +1,10 @@
-<!-- @extends('layouts.app') -->
+@extends('layouts.admin')
 
 @section('title', 'Admin • Bookings')
 
 @section('content')
   <section class="py-10">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+    <div class="w-full mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
       <header class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
         <div>
           <p class="text-sm text-gray-500 uppercase tracking-wide">Digital Asnaan</p>
@@ -118,7 +118,9 @@
                 <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Submitted
                 </th>
                 <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Status</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Amount</th>
                 <th class="px-6 py-3 text-right text-xs font-semibold text-gray-600 uppercase tracking-wider">Action</th>
+                <th class="px-6 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">Sent Status</th>
               </tr>
             </thead>
             <tbody class="bg-white divide-y divide-gray-100">
@@ -127,9 +129,11 @@
                   <td class="px-6 py-4">
                     @if($booking->photo_path)
                       <div class="relative inline-block photo-hover-container" data-photo-url="{{url('uploads/booking/'.$booking->photo_path)}}">
+                         <a href="{{ url('uploads/booking/'.$booking->photo_path) }}" download="{{ $booking->photo_path }}">
                         <img src="{{url('uploads/booking/'.$booking->photo_path)}}" alt="Booking Photo"
                           class="w-16 h-16 object-cover rounded-lg border border-gray-200 cursor-pointer transition-opacity duration-300 photo-thumb">
-                        <!-- Large preview on hover -->
+                       </a>
+                          <!-- Large preview on hover -->
                         <div class="photo-preview"
                           style="display: none; position: fixed; z-index: 9999; pointer-events: none;">
                           <img src="{{url('uploads/booking/'.$booking->photo_path)}}" alt="Booking Photo Preview"
@@ -148,6 +152,7 @@
                   </td>
                   <td class="px-6 py-4">
                     <div class="text-sm font-semibold text-gray-900">{{ $booking->full_name }}</div>
+                    <div class="text-sm font-semibold text-gray-900">Ref Id: {{ $booking->id }}</div>
                     <div class="text-xs text-gray-500">Asnaan for: {{ ucfirst($booking->asnaan_for) }}</div>
                     @if($booking->person_name)
                       <div class="text-xs text-gray-500">Person: {{ $booking->person_name }}</div>
@@ -156,7 +161,7 @@
                   <td class="px-6 py-4 text-sm text-gray-700">
                     @php
                       $whatsappNumber = preg_replace('/[^0-9]/', '', $booking->whatsapp);
-                      $whatsappUrl = 'https://wa.me/' . $whatsappNumber;
+                      $whatsappUrl = 'https://wa.me/+91' . $whatsappNumber;
                     @endphp
                     <a href="{{ $whatsappUrl }}" target="_blank" rel="noopener noreferrer"
                       class="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-medium transition">
@@ -195,12 +200,30 @@
                   <td class="px-6 py-4 text-sm text-gray-700">
                     <div class="text-sm font-semibold text-gray-900">{{ $booking->status }}</div>
                   </td>
+                  <td class="px-6 py-4 text-sm text-gray-700">
+                    <div class="text-sm font-semibold text-gray-900">{{ $booking->amount/100 }}</div>
+                  </td>
                   <td class="px-6 py-4 text-right">
                     <a href="{{ route('admin.bookings.show', $booking) }}"
                       class="inline-flex items-center px-3 py-2 border border-orange-200 text-sm font-medium rounded-lg text-orange-700 bg-orange-50 hover:bg-orange-100 transition">
                       View
                     </a>
                   </td>
+                  <td class="px-6 py-4 text-sm text-gray-700">
+                    <button
+                      class="send-toggle-btn px-3 py-1 rounded-lg text-white text-xs font-semibold transition bg-red-600 hover:bg-red-700">
+                      Not Sent
+                    </button>
+                  </td>
+                  <td class="px-6 py-4 text-sm text-gray-700">
+                    <button
+                      onclick="downloadImage('{{ url('uploads/booking/' . $booking->photo_path) }}', '{{ $booking->photo_path }}', this, '{{ $booking->id }}')"
+                      class="download-btn px-3 py-1 rounded-lg text-white text-xs font-semibold transition bg-red-600 hover:bg-red-700"
+                      id="download-btn-{{ $booking->id }}">
+                      Click to download the image.
+                    </button>
+                  </td>
+                 
                 </tr>
               @empty
                 <tr>
@@ -391,6 +414,44 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
+  <!-- make for the not send to send -->
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      document.querySelectorAll('.send-toggle-btn').forEach((btn, index) => {
+
+        // Load saved state
+        const savedState = localStorage.getItem("sendState_" + index);
+        if (savedState === "Sent") {
+          btn.textContent = "Sent";
+          btn.classList.remove("bg-red-600", "hover:bg-red-700");
+          btn.classList.add("bg-green-600", "hover:bg-green-700");
+        }
+
+        btn.addEventListener('click', function () {
+          if (this.textContent.trim() === "Not Sent") {
+            this.textContent = "Sent";
+            this.classList.remove("bg-red-600", "hover:bg-red-700");
+            this.classList.add("bg-green-600", "hover:bg-green-700");
+
+            localStorage.setItem("sendState_" + index, "Sent");
+
+          } else {
+            this.textContent = "Not Sent";
+            this.classList.remove("bg-green-600", "hover:bg-green-700");
+            this.classList.add("bg-red-600", "hover:bg-red-700");
+
+            localStorage.setItem("sendState_" + index, "Not Sent");
+          }
+        });
+      });
+    });
+  </script>
+  <style>
+.table-wide {
+    min-width: 1400px; /* you can increase this */
+}
+</style>
+
 <style>
 /* Global preview styling (works when preview is moved to document.body) */
 .photo-preview {
@@ -413,4 +474,43 @@ document.addEventListener('DOMContentLoaded', function() {
 }
 
 </style>
+
+<!--make the download button and changed it to the downloaded-->
+<script>
+    document.addEventListener("DOMContentLoaded", () => {
+        // Restore state from localStorage
+        const buttons = document.querySelectorAll(".download-btn");
+
+        buttons.forEach(btn => {
+            const bookingId = btn.id.replace("download-btn-", "");
+            const savedState = localStorage.getItem("downloaded_" + bookingId);
+
+            if (savedState === "true") {
+                btn.innerText = "Image downloaded ✔";
+                btn.classList.remove("bg-red-600", "hover:bg-red-700");
+                btn.classList.add("bg-green-600", "hover:bg-green-700");
+            }
+        });
+    });
+
+    function downloadImage(url, filename, btn, bookingId) {
+        // Create hidden link to download
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+
+        // Change button state
+        btn.innerText = "Image downloaded ✔";
+        btn.classList.remove("bg-red-600", "hover:bg-red-700");
+        btn.classList.add("bg-green-600", "hover:bg-green-700");
+
+        // Save state to localStorage
+        localStorage.setItem("downloaded_" + bookingId, "true");
+    }
+</script>
+
+
 @endsection
